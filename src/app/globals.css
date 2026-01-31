@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Application-wide base styles */
+html, body, :root {
+  height: 100%;
+}
+
+/* Clean professional theme */
+body {
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Clean button styles */
+@layer components {
+  .btn-primary {
+    @apply px-4 py-2 rounded-md font-medium transition-colors duration-200;
+    background: #8b5cf6;
+    color: white;
+  }
+  
+  .btn-primary:hover {
+    background: #7c3aed;
+  }
+  
+  .btn-secondary {
+    @apply px-4 py-2 rounded-md font-medium transition-colors duration-200;
+    background: #e2e8f0;
+    color: #475569;
+  }
+  
+  .btn-secondary:hover {
+    background: #cbd5e1;
+  }
+  
+  .input-clean {
+    @apply w-full px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent;
+    background: white;
+  }
+  
+  .sidebar-dark {
+    background: #1e293b;
+    color: #f1f5f9;
+  }
+  
+  .message-bubble {
+    @apply max-w-xs px-4 py-2 rounded-lg;
+  }
+  
+  .message-bubble.own {
+    background: #8b5cf6;
+    color: white;
+    margin-left: auto;
+  }
+  
+  .message-bubble.other {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+}
+
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1f2937;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 #1f2937;
+}
+

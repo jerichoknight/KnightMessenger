@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.cjs
+
+# Next.js build outputs
+.next/
+out/
+dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Env files (set on Vercel instead)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel/
+
+# Testing/coverage
+coverage/
+
+

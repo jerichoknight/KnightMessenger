@@ -1,0 +1,108 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: supabase_postgres
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - log_min_messages=FATAL
+
+  kong:
+    image: kong:3.0-alpine
+    container_name: supabase_kong
+    environment:
+      KONG_DATABASE: off
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,http-log
+    ports:
+      - "8000:8000"
+      - "8443:8443"
+    volumes:
+      - ./kong.yml:/etc/kong/kong.yml
+    depends_on:
+      - postgres
+
+  auth:
+    image: supabase/gotrue:v2.128.0
+    container_name: supabase_auth
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
+      GOTRUE_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_SMTP_ADMIN_EMAIL: admin@example.com
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "true"
+      GOTRUE_COOKIE_KEY: cookie-key-super-secret
+    ports:
+      - "9999:9999"
+    depends_on:
+      - postgres
+
+  rest:
+    image: postgrest/postgrest:v12.0.1
+    container_name: supabase_rest
+    environment:
+      PGRST_DB_URI: postgres://postgres:postgres@postgres:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+    ports:
+      - "3001:3000"
+    depends_on:
+      - postgres
+
+  realtime:
+    image: supabase/realtime:v2.30.4
+    container_name: supabase_realtime
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: postgres
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_SSLMODE: disable
+      PORT: 4000
+      REPLICATION_MODE: RLS
+      REPLICATION_POLL_INTERVAL: 100
+      SECURE_CHANNELS: "false"
+      JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      JWT_ALG: HS256
+    ports:
+      - "4000:4000"
+    depends_on:
+      - postgres
+
+  studio:
+    image: supabase/studio:latest
+    container_name: supabase_studio
+    environment:
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_PUBLIC_URL: http://localhost:8000
+      SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGFiYXNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NzY0NjEwNDcsImV4cCI6MTk5MjAzNzA0N30.sB6Vgvx8pVPgvpELjIEjqNwKwc1pSIYAJCfRpD_YeRw
+      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGFiYXNlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY3NjQ2MTA0NywiZXhwIjoxOTkyMDM3MDQ3fQ.M2jhEKzJ0L_KF-XDU2SnUGGYcf7mfm9e7r3wFe3gPQI
+      LOGFLARE_ENABLED: "false"
+      NEXT_PUBLIC_ENABLE_LOGS: "false"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - kong
+
+volumes:
+  postgres_data:
